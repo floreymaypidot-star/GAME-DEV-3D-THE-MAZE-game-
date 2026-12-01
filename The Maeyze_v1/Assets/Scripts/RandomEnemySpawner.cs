@@ -18,7 +18,7 @@ public class RandomEnemySpawner : MonoBehaviour
     [SerializeField] private float gracePeriod = 20f;       // GDD: 20 seconds with no enemy at the start
     [SerializeField] private float minInterval = 15f;       // random wait between spawns
     [SerializeField] private float maxInterval = 40f;
-    [SerializeField] private int maxEnemies = 2;            // how many can exist at the same time
+    [SerializeField] private int maxEnemies = 1;            // how many can exist at the same time
 
     [Header("Where it can appear")]
     [SerializeField] private float minSpawnDistance = 20f;  // never closer than this to the player
@@ -89,6 +89,12 @@ public class RandomEnemySpawner : MonoBehaviour
         }
     }
 
+    // Called by PlayerGarlic: no new enemy for this many seconds.
+    public void PauseSpawning(float seconds)
+    {
+        nextSpawnTime = Mathf.Max(nextSpawnTime, Time.time + seconds);
+    }
+
     // Removes enemies that are far away for a while, or that lived too long
     // (never while the player can see them, and never when they are close).
     private void HandleDespawn()
@@ -106,7 +112,10 @@ public class RandomEnemySpawner : MonoBehaviour
             if (t.obj == null) { tracked.RemoveAt(i); continue; }
 
             float dist = Vector3.Distance(t.obj.transform.position, player.position);
-            bool visible = IsVisibleToPlayer(t.obj.transform.position);
+            // the enemy pivot can be under the floor (negative Base Offset), so test from the NavMesh
+            Vector3 ground = t.obj.transform.position;
+            if (NavMesh.SamplePosition(ground, out NavMeshHit onMesh, 10f, NavMesh.AllAreas)) ground = onMesh.position;
+            bool visible = IsVisibleToPlayer(ground, t.obj.transform);
 
             // 1) far away for too long
             if (dist > despawnDistance) t.farTime += step;
@@ -164,7 +173,7 @@ public class RandomEnemySpawner : MonoBehaviour
         return false;
     }
 
-    private bool IsVisibleToPlayer(Vector3 worldPos)
+    private bool IsVisibleToPlayer(Vector3 worldPos, Transform self = null)
     {
         if (cam == null) return false;
 
@@ -174,7 +183,10 @@ public class RandomEnemySpawner : MonoBehaviour
         bool inFrontOfCamera = vp.z > 0f && vp.x > -0.1f && vp.x < 1.1f && vp.y > -0.1f && vp.y < 1.1f;
         if (!inFrontOfCamera) return false;
 
-        // in the camera's view, but is a wall blocking it? (a hit means blocked = not visible)
-        return !Physics.Linecast(cam.transform.position, eyeTarget);
+        // in the camera's view, but is a wall blocking it?
+        if (!Physics.Linecast(cam.transform.position, eyeTarget, out RaycastHit block)) return true;
+
+        // hitting the enemy's own collider does not count as blocked
+        return self != null && block.transform.IsChildOf(self);
     }
 }

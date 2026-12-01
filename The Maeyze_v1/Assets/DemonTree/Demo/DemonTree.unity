@@ -97,7 +97,11 @@ LightmapSettings:
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
   m_LightingDataAsset: {fileID: 0}
+<<<<<<< Updated upstream
   m_LightingSettings: {fileID: 4890085278179872738, guid: e696b358b78ca834eaac9ab19a2222cb,
+=======
+  m_LightingSettings: {fileID: 4890085278179872738, guid: f25a4f4ae122553488865ac114830588,
+>>>>>>> Stashed changes
     type: 2}
 --- !u!196 &5
 NavMeshSettings:

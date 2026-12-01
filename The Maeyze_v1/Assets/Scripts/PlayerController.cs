@@ -7,7 +7,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] public GameObject enemyPrefab;
     [SerializeField] public Transform[] spawnPoints;     // CHANGED: array, so we can have 3 spawn points
     [SerializeField] public float spawnDistance = 5f;    // ADDED: distance trigger (was the fixed 5f)
-    [SerializeField] public int maxEnemies = 8;          // ADDED: spawn limit
+    [SerializeField] public int maxEnemies = 1;          // ADDED: spawn limit
     [SerializeField] public float cooldown = 1f;         // ADDED: seconds between spawns
 
     private float nextSpawnTime = 0f;                    // ADDED

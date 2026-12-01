@@ -1,7 +1,7 @@
 ﻿// - ElectricTorchOnOff - Script by Marcelli Michele
 
 // This script is attached in primary model (default) of the Electric Torch.
-// You can On/Off the light and choose any letter on the keyboard to control it
+// The light is always on (no on/off key)
 // Use the "battery" or no and the duration time
 // Change the intensity of the light
 
@@ -11,10 +11,6 @@ public class ElectricTorchOnOff : MonoBehaviour
 {
     public enum LightChoose { noBattery, withBattery }
     public LightChoose modoLightChoose = LightChoose.withBattery;
-
-    [Space]
-    public string onOffLightKey = "F";
-    private KeyCode _kCode = KeyCode.F;
 
     [Space]
     public bool _PowerPickUp = false;     // hindi ginagamit, iniwan para hindi masira ang BatteryPowerPickup.cs
@@ -30,7 +26,6 @@ public class ElectricTorchOnOff : MonoBehaviour
     [SerializeField] private float flickerSpeed = 12f;     // mas mataas = mas mabilis ang kurap
 
     private float _drainMultiplier = 1f;
-    private bool _flashLightOn = true;
     private Light _light;
     private EmissionMaterialGlassTorchFadeOut _emissionMaterialFade;
 
@@ -46,22 +41,17 @@ public class ElectricTorchOnOff : MonoBehaviour
         GameObject model = GameObject.Find("default");
         if (model != null)
             _emissionMaterialFade = model.GetComponent<EmissionMaterialGlassTorchFadeOut>();
-
-        if (!System.Enum.TryParse(onOffLightKey, true, out _kCode))
-            _kCode = KeyCode.F;
     }
 
     void Update()
     {
         bool batteryMode = modoLightChoose == LightChoose.withBattery;
 
-        if (Input.GetKeyDown(_kCode) && (!batteryMode || intensityLight > 0f))
-            _flashLightOn = !_flashLightOn;
-
-        if (batteryMode && _flashLightOn)
+        if (batteryMode)
             intensityLight = Mathf.Max(0f, intensityLight - drainPerSecond * _drainMultiplier * Time.deltaTime);
 
-        bool lit = _flashLightOn && (!batteryMode || intensityLight > 0f);
+        // Laging bukas, mamamatay lang kapag ubos na ang battery
+        bool lit = !batteryMode || intensityLight > 0f;
 
         float intensity = 0f;
         if (lit)

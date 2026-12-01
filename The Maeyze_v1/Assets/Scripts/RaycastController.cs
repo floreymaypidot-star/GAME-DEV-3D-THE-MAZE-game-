@@ -8,7 +8,7 @@ public class RayCastController : MonoBehaviour
     [SerializeField] public GameObject enemyPrefab;
     [SerializeField] public Camera playerCamera;
     [SerializeField] public float rayLength = 100f;      // CHANGED: longer ray (was 10)
-    [SerializeField] public int maxEnemies = 8;          // ADDED: spawn limit
+    [SerializeField] public int maxEnemies = 1;          // ADDED: spawn limit
     [SerializeField] public float cooldown = 1f;         // ADDED: seconds between spawns
 
     private float nextSpawnTime = 0f;                    // ADDED
